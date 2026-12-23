@@ -26,3 +26,7 @@ class NoSpeech(PipelineError):
 
 class AllSourcesFailed(PipelineError):
     """Every fallback failed."""
+
+
+class LLMUnavailable(PipelineError):
+    """The language model could not be reached after retries and fallback."""

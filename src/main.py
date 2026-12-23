@@ -7,7 +7,7 @@ from . import cache
 from .chain import get_transcript
 from .metrics import Timer, estimate_cost
 from .summarize import summarize
-from .transcript.base import AllSourcesFailed, NoSpeech, VideoUnavailable
+from .transcript.base import AllSourcesFailed, LLMUnavailable, NoSpeech, VideoUnavailable
 from .video import extract_video_id
 
 
@@ -61,6 +61,9 @@ def main() -> int:
         return 1
     except NoSpeech as e:
         print(f"Error: no usable speech found. {e}")
+        return 1
+    except LLMUnavailable:
+        print("Error: the AI service is temporarily unavailable. Please try again later.")
         return 1
     except AllSourcesFailed as e:
         print(f"Error: could not get a transcript from any source. {e}")
