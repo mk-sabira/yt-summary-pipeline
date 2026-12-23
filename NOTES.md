@@ -22,3 +22,8 @@ checked 3 of 8 key points, both correct
 - Arabic auto-caption errors visible in output (e.g. "شجاع القات", likely "شجر القات"). Garbage in, garbage out.
 - Spot-check: [FILL IN what you found for the 85% claim at 21:19 and the qat phrase at 11:25]
 - Different runs/languages pick different key points; the AR run included a numeric claim (85%) that the EN run did not.
+
+## No-caption and manual-caption tests
+- RgaNgj_wcek (Arabic, captions disabled): all three sources fail, clean one-line error (fallbacks 2 and 3 not built yet at this point).
+- wd7_BB6LcEI (Arabic, 11 manual tracks + ar auto-generated): summarized from captions, 308 segments, ~$0.0026, but the output did not say which caption language was used. Possible issue: language preference list [en, ar] may pick a translated track.
+- Environment: yt-dlp 2025.10.14, ffmpeg not installed at this point.
