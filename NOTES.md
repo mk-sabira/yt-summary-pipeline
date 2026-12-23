@@ -15,3 +15,10 @@ checked 3 of 8 key points, both correct
 - Hit a Gemini 503 "high demand" error during testing. Added retry with backoff plus fallback model (gemini-3.1-flash-lite). Known limitation: cost estimate uses main-model prices even when the fallback answers.
 - Test videos so far (English, all with captions, source = captions): BrUKZ4ieH2Q (16 min, EN + AR output), rK0C6Kyizg0 (72 min, $0.0083), -6H89G8Tn0E (about 10 min children's story, $0.0019). Spot-checked key points against the video: matched.
 - Hit a Gemini 503 "high demand" error during testing. Added retry with backoff plus fallback model (gemini-3.1-flash-lite). Known limitation: cost estimate uses main-model prices even when the fallback answers.
+
+## Arabic test (GRLmXabAia8, 51:19, YouTube auto-generated Arabic captions only)
+- Source: captions. 849 segments, 14,787 in / ~450 out tokens, about $0.0055, 5 s (AR output).
+- English output of the same video: main model returned 503 three times (retries 2 s, 4 s), fallback model answered, total 88 s. Cost estimate uses main-model prices even when the fallback answers.
+- Arabic auto-caption errors visible in output (e.g. "شجاع القات", likely "شجر القات"). Garbage in, garbage out.
+- Spot-check: [FILL IN what you found for the 85% claim at 21:19 and the qat phrase at 11:25]
+- Different runs/languages pick different key points; the AR run included a numeric claim (85%) that the EN run did not.
