@@ -28,7 +28,7 @@ Return ONLY valid JSON, with no markdown and no extra text, in this format:
 {{"summary": "a short paragraph",
   "key_points": [{{"time": "MM:SS", "text": "one key point"}}]}}
 
-Give 4 to 8 key points. Each "time" must be a timestamp that appears in the transcript.
+Give 4 to 8 key points. Each "time" must be copied exactly from the transcript line where that point STARTS to be discussed. Never invent or estimate a time.
 
 TRANSCRIPT:
 {transcript_text}
@@ -38,6 +38,36 @@ TRANSCRIPT:
 def _parse_json(raw: str) -> dict:
     cleaned = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
     return json.loads(cleaned)
+
+
+def _to_seconds(t):
+    parts = str(t).strip().split(":")
+    try:
+        nums = [int(p) for p in parts]
+    except ValueError:
+        return None
+    if len(nums) == 2:
+        return nums[0] * 60 + nums[1]
+    if len(nums) == 3:
+        return nums[0] * 3600 + nums[1] * 60 + nums[2]
+    return None
+
+
+def validate_key_points(key_points, segments):
+    """Snap each time to the nearest real segment start; drop invalid ones."""
+    starts = [s.start for s in segments]
+    end = segments[-1].start + segments[-1].duration
+    cleaned = []
+    for kp in key_points:
+        sec = _to_seconds(kp.get("time", ""))
+        if sec is None or sec > end + 5 or not kp.get("text"):
+            continue
+        nearest = min(starts, key=lambda x: abs(x - sec))
+        cleaned.append(
+            {"time": fmt_time(nearest), "seconds": int(nearest), "text": kp["text"]}
+        )
+    cleaned.sort(key=lambda k: k["seconds"])
+    return cleaned
 
 
 def summarize(segments: list[Segment], lang: str) -> tuple[dict, int, int]:
@@ -57,5 +87,8 @@ def summarize(segments: list[Segment], lang: str) -> tuple[dict, int, int]:
             continue
         if "error" in result:
             raise NoSpeech("Model found no meaningful content in the transcript.")
+        result["key_points"] = validate_key_points(result.get("key_points", []), segments)
+        if not result["key_points"]:
+            raise ValueError("Model returned no valid key points.")
         return result, total_in, total_out
     raise ValueError(f"Model returned invalid JSON twice: {last_error}")
