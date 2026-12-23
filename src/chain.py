@@ -15,19 +15,20 @@ SOURCES = [
 ]
 
 
-def get_transcript(video_id: str) -> tuple[str, list[Segment]]:
+def get_transcript(video_id: str, lang: str = "en") -> tuple[str, list[Segment]]:
     errors = []
     for name, fetch in SOURCES:
         try:
-            segments = fetch(video_id)
+            detail, segments = fetch(video_id, lang)
         except VideoUnavailable:
             raise  # private or removed: no fallback can help
         except NoTranscript as e:
-            log.info("%s failed: %s", name, e)
-            errors.append(f"{name}: {e}")
+            log.info("%s failed: %s", name, str(e).splitlines()[0])
+            errors.append(f"{name}: {str(e).splitlines()[0]}")
             continue
         if segments:
-            log.info("Transcript obtained from: %s", name)
-            return name, segments
+            label = f"{name} ({detail})" if detail else name
+            log.info("Transcript obtained from: %s", label)
+            return label, segments
         errors.append(f"{name}: empty result")
     raise AllSourcesFailed("; ".join(errors))

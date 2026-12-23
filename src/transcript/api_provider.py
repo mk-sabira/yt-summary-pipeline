@@ -1,5 +1,5 @@
-from .base import NoTranscript, Segment
+from .base import NoTranscript
 
 
-def fetch_from_api(video_id: str) -> list[Segment]:
+def fetch_from_api(video_id: str, lang: str = "en"):
     raise NoTranscript("Third-party API source not implemented yet")

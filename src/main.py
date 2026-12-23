@@ -23,7 +23,7 @@ def run(url: str, lang: str) -> dict:
         return hit
 
     with Timer() as t:
-        source, segments = get_transcript(video_id)
+        source, segments = get_transcript(video_id, lang)
         result, tin, tout = summarize(segments, lang)
 
     output = {
