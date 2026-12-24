@@ -1,6 +1,6 @@
 # Time log
 
-The sessions are grouped from the git commit times. Commit times show when work was saved, not how long it took. **The hours are mine to enter.**
+The sessions are grouped from the git commit times. Commit times show when work was saved, not how long it took. **Hours are my own estimates, grouped from commit times and memory.**
 
 | Date | Task | Hours | Notes |
 |---|---|---|---|
@@ -14,3 +14,5 @@ The sessions are grouped from the git commit times. Commit times show when work 
 | 2026-12-24 | Supadata language finding, notes cleanup | 0.5 | Estimated by me from memory and commit times |
 
 **Total:** 13.5
+
+Claude (chat) guided each step and Claude Code ran in the 24 December session, where it wrote the tests, the code fixes and the first drafts of the documents. I reviewed them.

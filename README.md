@@ -31,6 +31,7 @@ Keep the quotes: zsh treats `?` as a special character.
 ```bash
 python -m src.main "https://www.youtube.com/watch?v=BrUKZ4ieH2Q" --lang en
 python -m src.main "https://www.youtube.com/watch?v=GRLmXabAia8" --lang ar
+python -m src.main "https://www.youtube.com/watch?v=BrUKZ4ieH2Q" --lang ar --out result.json   # also save the full result
 python -m tools.check_captions "https://www.youtube.com/watch?v=BrUKZ4ieH2Q"   # list caption tracks
 ```
 
@@ -79,7 +80,7 @@ JSON on the screen, shortened here from a real run:
 }
 ```
 
-The full transcript and translation are stored in `cache.db`. If something fails, you get a one-line error and exit code 1. Costs are estimates from token counts and list prices, not billed amounts.
+The screen shows only a short preview of the translation. To get the full transcript and translation, with the start, duration and text of each segment, add `--out PATH`. This also works for cached results. If something fails, you get a one-line error and exit code 1. Costs are estimates from token counts and list prices, not billed amounts.
 
 ## How it works
 
@@ -123,5 +124,5 @@ More detail is in [docs/results.md](docs/results.md) and [NOTES.md](NOTES.md).
 | [docs/architecture.md](docs/architecture.md) | Task 2: production design, costs, risks, next steps |
 | [docs/providers.md](docs/providers.md) | Transcript and speech-to-text providers compared |
 | [docs/results.md](docs/results.md) | Test results |
-| [docs/yousumm-observations.md](docs/yousumm-observations.md) | Checklist for testing YouSumm by hand |
+| [docs/time-log.md](docs/time-log.md) | Actual time spent (my own estimates) |
 | [NOTES.md](NOTES.md) | Working notes |

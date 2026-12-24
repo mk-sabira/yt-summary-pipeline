@@ -125,3 +125,25 @@ def test_shortened_test_runs_never_reach_the_cache(monkeypatch):
     run_main(monkeypatch)
     monkeypatch.delenv("ASR_MAX_SECONDS")
     assert run_main(monkeypatch)["cached"] is False
+
+
+def test_out_saves_the_full_result_also_from_the_cache(monkeypatch, tmp_path, capsys):
+    fake_gemini(monkeypatch, [GOOD, '[{"i": 0, "t": "نضرب المصفوفتين"}]'])
+    monkeypatch.setattr(main, "get_transcript", lambda v, lang: ("captions", SEGMENTS))
+    args = ["main", "https://youtu.be/BrUKZ4ieH2Q", "--lang", "ar"]
+
+    for cached in (False, True):
+        path = tmp_path / f"cached_{cached}.json"
+        monkeypatch.setattr("sys.argv", args + ["--out", str(path)])
+        assert main.main() == 0
+        screen = capsys.readouterr()
+        text = path.read_text(encoding="utf-8")
+        saved = json.loads(text)
+        assert saved["cached"] is cached
+        assert saved["transcript"] == [
+            {"start": 0, "duration": 10, "text": "we multiply the two matrices now"}
+        ]
+        assert saved["translation"] == [{"start": 0, "duration": 10, "text": "نضرب المصفوفتين"}]
+        assert "نضرب" in text  # readable Arabic, not \\u escapes
+        assert str(path) in screen.err
+        assert "transcript" not in json.loads(screen.out)  # screen output is unchanged

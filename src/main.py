@@ -94,10 +94,18 @@ def run(url: str, lang: str) -> dict:
     return output
 
 
+def save_result(output: dict, path: str) -> None:
+    """Write the full result, including every transcript and translation segment, as UTF-8 JSON."""
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="YouTube video summary pipeline")
     parser.add_argument("url")
     parser.add_argument("--lang", choices=["en", "ar"], default="en")
+    parser.add_argument("--out", metavar="PATH", help="also save the full result as JSON to PATH")
     args = parser.parse_args()
 
     try:
@@ -125,6 +133,15 @@ def main() -> int:
         printable["translation_segments"] = len(translation)
         printable["translation_preview"] = translation[:3]
     print(json.dumps(printable, ensure_ascii=False, indent=2))
+
+    if args.out:
+        # Messages go to stderr, so that stdout stays valid JSON.
+        try:
+            save_result(output, args.out)
+        except OSError as e:
+            print(f"Error: could not save the result to {args.out}: {e.strerror}", file=sys.stderr)
+            return 1
+        print(f"Full result saved to {args.out}", file=sys.stderr)
     return 0
 
 
