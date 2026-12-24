@@ -70,9 +70,29 @@ def validate_key_points(key_points, segments):
     return cleaned
 
 
+_TAGS = re.compile(r"\[[^\]]*\]|[♪♫♬]")
+
+
+def speech_words(segments) -> int:
+    """Count real words after removing bracketed tags like [Music] in any language."""
+    text = _TAGS.sub(" ", " ".join(s.text for s in segments))
+    return len([w for w in text.split() if any(c.isalpha() for c in w)])
+
+
+def check_speech(segments) -> None:
+    minutes = max((segments[-1].start + segments[-1].duration) / 60, 1 / 60)
+    words = speech_words(segments)
+    if words == 0 or words / minutes < 3:
+        raise NoSpeech(
+            f"Transcript has almost no spoken words ({words} words in {minutes:.0f} min); "
+            "likely music or silence."
+        )
+
+
 def summarize(segments: list[Segment], lang: str) -> tuple[dict, int, int]:
     if not segments or not any(s.text.strip() for s in segments):
         raise NoSpeech("Transcript is empty; refusing to summarize.")
+    check_speech(segments)
     prompt = build_prompt(transcript_to_text(segments), lang)
     total_in = total_out = 0
     last_error = None

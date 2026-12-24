@@ -18,8 +18,12 @@ def arabic_ratio(segments: list[Segment]) -> float:
 
 def needs_translation(segments: list[Segment], lang: str) -> bool:
     """Arabic/English only: translate when the transcript's script differs from the target."""
-    ratio = arabic_ratio(segments)
-    return ratio < 0.5 if lang == "ar" else ratio >= 0.5
+    if lang == "ar":
+        return arabic_ratio(segments) < 0.5
+    text = " ".join(s.text for s in segments)
+    letters = [c for c in text if c.isalpha()]
+    latin = sum(1 for c in letters if "a" <= c.lower() <= "z")
+    return not letters or latin / len(letters) < 0.5
 
 
 def _translate_batch(batch: list[Segment], lang: str):
