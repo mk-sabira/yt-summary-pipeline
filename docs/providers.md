@@ -39,11 +39,13 @@ Two observations about Supadata from our tests:
 |---|---|---|---|---|---|
 | **Gemini Transcribe 1** (tested) | about $0.0032 [G1] | Yes, but data is used to improve Google products [G1] | Egyptian Arabic (`ar-EG`) listed; no accuracy figure found [G2] | 8 hours; background mode recommended for long files [G2] | Yes, tested |
 | OpenAI `gpt-transcribe` | $0.0045 [O1] | Not supported [O2] | Not mentioned on the pages checked [O2][O3] | 25 MB per file [O3] | Not documented; only `whisper-1`, which shuts down 2027-02-26 [O3] |
-| Deepgram Nova-3 | $0.0043 one language, $0.0052 multilingual [D1] | $200 credit [D1] | `ar` plus regional codes (Gulf, Egypt, Maghreb, Iraq) [D2] | 2 GB; 10 minutes of processing time [D3] | Not checked |
+| Deepgram Nova-3 | $0.0048 one language, $0.0058 multilingual [D1]; see note | $200 credit [D1] | `ar` plus regional codes (Gulf, Egypt, Maghreb, Iraq) [D2] | 2 GB; 10 minutes of processing time [D3] | Not checked |
 | AssemblyAI STT-3.7 | $0.0035 ($0.21/hour) [B1] | $50 credit [B1] | Supported. Vendor's own class for the older Universal-2: 10 to 25% word error rate [B2] | 10 hours, 5 GB [B3] | Not checked |
 | ElevenLabs Scribe v3 | $0.0033 ($0.20/hour) [E1] | 4.5 hours [E1] | Vendor's own class for Scribe v2: 10 to 20% word error rate [E2] | 15 hours, 5 GB [E2] | Yes [E2] |
 | Google Cloud STT V2 | $0.016; $0.003 for delayed batch [C1] | 60 minutes/month on V1 [C1] | `chirp_3` lists many Arabic locales [C2] | 1 hour; 20 minutes with word timestamps [C3] | Yes [C3] |
 | Self-hosted faster-whisper | Server cost only; estimate below | Open source (MIT) [F1] | Independent results below | No API limit | Yes [F1] |
+
+**Deepgram note:** the pricing page (checked 24 Dec 2026) shows Nova-3 at $0.0048 (one language) and $0.0058 (multilingual) per minute. These are streaming promo prices (its FAQ gives $0.29 per hour for streaming). The page says pre-recorded audio costs less, but I could not read the pre-recorded figure there. Deepgram has also published $0.0043 per minute for pre-recorded Nova-3. The table uses the streaming price as an upper bound.
 
 **Data use for speech audio**
 
