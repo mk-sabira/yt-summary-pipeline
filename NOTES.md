@@ -71,8 +71,9 @@
 - Output: summary_model and translation_models show which model answered. A shortened speech run is labelled "first 180s only".
 - Supadata: the requested language is now sent (`lang`), but this did not change the result for -6H89G8Tn0E. Supadata returned only an Arabic track (availableLangs: ['ar']) for -6H89G8Tn0E, although YouTube lists English (auto-generated) for the same video (checked by hand in the browser). Cause not found. The pipeline handled it by translating the Arabic text to English, at about $0.0125 instead of about $0.002.
 - tools/check_captions.py now says when YouTube blocked the check, instead of "no captions, or video unavailable".
-- Tested with 53 offline tests, the fake server, and two live runs (#3b and #3c in docs/results.md; 2 Supadata credits, about $0.025 of Gemini usage at list price).
+- Tested with 59 offline tests, the fake server, and two live runs (#3b and #3c in docs/results.md; 2 Supadata credits, about $0.025 of Gemini usage at list price).
 - Not done: Google recommends background mode for recordings of 1 to 8 hours. The code uses one normal request, so a full-length run may time out.
+- Every successful run now saves the full result to output/ (git-ignored); partial runs get a _partial name so they never overwrite a full result
 
 ## Price check
 - Spot-checked Gemini, Supadata and Deepgram prices on 24 Dec 2026; matched, except the corrections made in providers.md.

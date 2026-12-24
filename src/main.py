@@ -14,6 +14,7 @@ from .transcript.base import (
     LLMUnavailable,
     NoSpeech,
     PipelineError,
+    Segment,
     VideoUnavailable,
 )
 from .translate import needs_translation, translate_segments
@@ -28,6 +29,16 @@ def _test_switches_on() -> bool:
     return bool(os.getenv("SKIP_SOURCES") or os.getenv("ASR_MAX_SECONDS"))
 
 
+def _is_complete(saved: dict, lang: str) -> bool:
+    """False for a cached result that should have a translation but does not: saved by an
+    older version, or saved after the translation failed. Such entries are recomputed."""
+    segments = [Segment(**s) for s in saved["transcript"]]
+    if not needs_translation(segments, lang):
+        return True
+    translation = saved.get("translation") or []
+    return saved.get("translation_status") == "translated" and len(translation) == len(segments)
+
+
 def run(url: str, lang: str) -> dict:
     video_id = extract_video_id(url)
     key = cache.make_key(video_id, lang)
@@ -35,6 +46,9 @@ def run(url: str, lang: str) -> dict:
     use_cache = not _test_switches_on()
     with Timer() as t:
         hit = cache.get(key) if use_cache else None
+    if hit and not _is_complete(hit, lang):
+        log.info("Cached result has no complete translation; computing it again")
+        hit = None
     if hit:
         hit["cached"] = True
         hit["metrics"] = {"processing_seconds": t.seconds, "cost_usd": 0.0}

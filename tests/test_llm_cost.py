@@ -196,3 +196,62 @@ def test_out_replaces_the_automatic_file(monkeypatch, tmp_path):
 def test_out_failure_is_an_error(monkeypatch, tmp_path, capsys):
     assert run_cli(monkeypatch, "--out", str(tmp_path / "missing" / "mine.json")) == 1
     assert "Error: could not save" in capsys.readouterr().err
+
+
+ENGLISH = [Segment(i, 1, f"line number {i}") for i in range(474)]
+
+
+def translated(lines):
+    """Fake translation answers, in the same batches of 200 that the code sends."""
+    return [
+        json.dumps([{"i": i, "t": "سطر"} for i in range(min(200, lines - start))])
+        for start in range(0, lines, 200)
+    ]
+
+
+def run_arabic(monkeypatch, segments, replies):
+    models, _ = fake_gemini(monkeypatch, replies)
+    monkeypatch.setattr(main, "get_transcript", lambda v, lang: ("captions (en, manual)", segments))
+    return main.run("https://youtu.be/BrUKZ4ieH2Q", "ar"), len(models)
+
+
+def assert_fully_translated(result):
+    assert result["translation_status"] == "translated"
+    assert result["translation_models"] == ["main-model"]
+    assert len(result["translation"]) == len(result["transcript"]) == 474
+
+
+def test_translation_is_the_same_fresh_and_from_the_cache(monkeypatch):
+    fresh, _ = run_arabic(monkeypatch, ENGLISH, [GOOD, *translated(474)])
+    again, calls = run_arabic(monkeypatch, ENGLISH, [])
+    assert (fresh["cached"], again["cached"], calls) == (False, True, 0)
+    assert_fully_translated(fresh)
+    assert_fully_translated(again)
+
+
+@pytest.mark.parametrize("damage", [
+    {"translation_status": "not needed (transcript already in target language)"},
+    {"translation_status": "failed: batch invalid"},
+    {"translation_status": None},  # saved before translation existed
+    {"translation": [{"start": 0, "duration": 1, "text": "سطر"}]},  # incomplete
+])
+def test_cached_result_without_its_translation_is_recomputed(monkeypatch, damage):
+    fresh, _ = run_arabic(monkeypatch, ENGLISH, [GOOD, *translated(474)])
+    old = {**fresh, "translation": None, "translation_models": [], **damage}
+    if old["translation_status"] is None:
+        for field in ("translation_status", "translation", "translation_models"):
+            del old[field]
+    main.cache.put("BrUKZ4ieH2Q:ar", old)
+
+    result, calls = run_arabic(monkeypatch, ENGLISH, [GOOD, *translated(474)])
+    assert result["cached"] is False and calls == 4
+    assert_fully_translated(result)
+    assert run_arabic(monkeypatch, ENGLISH, [])[0]["cached"] is True  # repaired for next time
+
+
+def test_cached_arabic_transcript_needs_no_translation(monkeypatch):
+    arabic = [Segment(0, 10, "نضرب المصفوفتين الآن معا")]
+    run_arabic(monkeypatch, arabic, [GOOD])
+    again, calls = run_arabic(monkeypatch, arabic, [])
+    assert again["cached"] is True and calls == 0
+    assert again["translation_status"].startswith("not needed")
