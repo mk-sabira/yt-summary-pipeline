@@ -62,3 +62,17 @@ checked 3 of 8 key points, both correct
 - deno 2.9.10, yt-dlp 2026.12.12. One attempt at a 3-minute audio download of RgaNgj_wcek (same yt-dlp options as src/transcript/asr.py, run directly so the cached mp3 was not reused).
 - yt-dlp now detects and uses deno ("Solving JS challenges using deno"). A different warning remains: its separate challenge solver script is not installed ("n challenge solving failed: Some (or all) formats may be missing"), so deno alone does not remove the JavaScript-related warnings.
 - The download failed after about 3.5 s with "Sign in to confirm you're not a bot". Stopped there: no retry, no cookies, no proxy. Not established whether the missing solver script played any part in the block.
+
+## Small fixes (2026-12-24)
+- Cost: every answered LLM call is counted now, including answers we reject and retry. Google does not bill HTTP 4xx/5xx errors (https://aistudio.google.com/docs/billing, checked 2026-12-24), so those are correctly left out. A request that times out on our side may still be billed; that is not counted.
+- Cost: the fallback model has its own prices (LLM_FALLBACK_PRICE_IN_PER_M, LLM_FALLBACK_PRICE_OUT_PER_M). If they are missing, the main model's price is used and a warning is logged.
+- Cost: if summarizing fails, the log shows the estimated amount already spent.
+- Timeouts: 60 s per LLM request and 600 s per speech request (both assumptions, set with LLM_TIMEOUT_SECONDS and ASR_TIMEOUT_SECONDS). An LLM timeout goes straight to the fallback model. Supadata already had a 60 s timeout.
+- Bug fixed: speech recognition errors were never caught, because that part of the Gemini SDK raises different error classes. Shown with a local fake server returning 503: before, a crash after 5 requests (the SDK retries by itself); after, a clean "transcription failed (503)" after 3.
+- Bug fixed: lost connections to Gemini crashed the summary step. They are now retried and then reported as "AI service unavailable".
+- Bug fixed: runs with SKIP_SOURCES or ASR_MAX_SECONDS were cached, so a 3-minute transcript could later be returned as the full video. They no longer use the cache.
+- Output: summary_model and translation_models show which model answered. A shortened speech run is labelled "first 180s only".
+- Supadata: the requested language is now sent (`lang`). On -6H89G8Tn0E it still returned the Arabic track. Cause not established.
+- tools/check_captions.py now says when YouTube blocked the check, instead of "no captions, or video unavailable".
+- Tested with 46 offline tests, the fake server, and two live runs (#3b and #3c in docs/results.md; 2 Supadata credits, about $0.025 of Gemini usage at list price).
+- Not done: Google recommends background mode for recordings of 1 to 8 hours. The code uses one normal request, so a full-length run may time out.
