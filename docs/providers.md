@@ -20,7 +20,7 @@ How to read the labels:
 | Rate limit | 1 per second (free), 10 to 100 per second (paid) [S1] | 5,000 per minute [T1] | 20% of the monthly plan per hour [A1] |
 | Arabic | Tested: returned Arabic tracks | Not found | `ar` appears in the documented language list [A2] |
 | Videos without captions | Yes, in `generate` or `auto` mode [S2]; not tested | Not found | Not found |
-| Maximum length | 12 hours for generated transcripts; over 20 minutes becomes an asynchronous job [S2] | Not found | Not found |
+| Maximum length | 12 hours and 750 MB for file URLs; AI generation over 20 minutes becomes an asynchronous job [S2] | Not found | Not found |
 | Data use | German company. Job results deleted after 1 hour; request logs kept for the customer relationship; the policy does not mention AI training [S3] | Not checked | Not checked |
 | Reliability | Answered in all our runs, including when YouTube blocked our own network. No uptime commitment found | Not tested | 99.9% SLA stated [A1]; not tested |
 
@@ -90,7 +90,7 @@ OpenAI ranks lower here because timestamps are not documented for its current mo
 
 - [S1] https://supadata.ai/pricing
 - [S2] https://docs.supadata.ai/get-transcript
-- [S3] https://supadata.ai/privacy
+- [S3] https://supadata.ai/legal/privacy
 - [T1] https://transcriptapi.com/pricing
 - [A1] https://www.searchapi.io/pricing
 - [A2] https://www.searchapi.io/docs/youtube-transcripts
