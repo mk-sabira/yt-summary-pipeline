@@ -42,3 +42,11 @@ checked 3 of 8 key points, both correct
 ## Speech recognition cost (RgaNgj_wcek, first 180 s, Arabic, no captions)
 - ASR about $0.0091 (about 2.9 audio min at an assumed $0.0032/min, from the pricing page; not verified against the actual bill) + LLM $0.0011 = $0.0102. ASR is about 8x the LLM cost for videos without captions.
 - Processing time 11.6 s excludes the audio download (file cached on disk). The 3-min download took about 90 s at about 31 KiB/s, which would mean about 30 min for a 1-hour video. Audio acquisition is the slowest and most fragile step.
+
+## English speech recognition path, local test (no YouTube)
+- YouTube audio downloads were refused from the hotspot ("Sign in to confirm you're not a bot"), so the English ASR path was tested with a local file: macOS `say -v Samantha` -> ffmpeg -> audio/localtest.mp3 (about 10 s of synthetic speech).
+- Result: gemini-transcribe-1 returned one segment (start 0.1 s) with the sentence transcribed correctly. This shows the upload / transcribe / parse path works for English. It does not measure accuracy on real speech, accents or noise.
+- A first attempt with the default voice produced a 0.01 s file; the pipeline correctly raised NoSpeech ("No speech detected in the audio.") instead of inventing text.
+- Total network failure (DNS resolution failed for www.youtube.com during a hotspot drop): captions, transcript API and audio download all failed; the pipeline returned one clear "could not get a transcript from any source" error with each source's reason, no crash and no summary.
+- False-positive check of the speech filter: the matrix video (BrUKZ4ieH2Q, manual English captions) still processed normally after the filter was added. One video only.
+- Cost observation (unexplained): the same matrix video cost about $0.0061 in one run versus about $0.0031 in earlier runs; likely an LLM retry, not confirmed.
