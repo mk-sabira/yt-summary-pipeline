@@ -1,4 +1,3 @@
-checked 3 of 8 key points, both correct
 ## Cost notes
 - Model: gemini-3.5-flash-lite, paid price $0.30 / 1M input tokens, $2.50 / 1M output tokens (thinking tokens billed as output). Source: Google AI Studio pricing page, checked Dec 2026.
 - Measured: ~7,200 input + ~320 output tokens for a 16-min video, about $0.003 per run.
@@ -12,15 +11,13 @@ checked 3 of 8 key points, both correct
 - Coverage check: Last key point at 57:04 of a 1:12:06 video, so about 15 minutes at the end are not covered. YouSumm's key points for the same video continue to 01:07:28. We have not checked the topics in that last part against the video ourselves.
 - Known limitation: very long videos may be summarized unevenly in one pass; production design would use chunk-then-merge.
 - Test videos so far (English, all with captions, source = captions): BrUKZ4ieH2Q (16 min, EN + AR output), rK0C6Kyizg0 (72 min, $0.0083), -6H89G8Tn0E (about 10 min children's story, $0.0019). Spot-checked key points against the video: matched.
-- Hit a Gemini 503 "high demand" error during testing. Added retry with backoff plus fallback model (gemini-3.1-flash-lite). Known limitation: cost estimate uses main-model prices even when the fallback answers.
-- Test videos so far (English, all with captions, source = captions): BrUKZ4ieH2Q (16 min, EN + AR output), rK0C6Kyizg0 (72 min, $0.0083), -6H89G8Tn0E (about 10 min children's story, $0.0019). Spot-checked key points against the video: matched.
-- Hit a Gemini 503 "high demand" error during testing. Added retry with backoff plus fallback model (gemini-3.1-flash-lite). Known limitation: cost estimate uses main-model prices even when the fallback answers.
+- Hit a Gemini 503 "high demand" error during testing. Added retry with backoff plus fallback model (gemini-3.1-flash-lite). Known limitation: cost estimate uses main-model prices even when the fallback answers. (fixed 2026-12-24, see Small fixes)
 
 ## Arabic test (GRLmXabAia8, 51:19, YouTube auto-generated Arabic captions only)
 - Source: captions. 849 segments, 14,787 in / ~450 out tokens, about $0.0055, 5 s (AR output).
 - English output of the same video: main model returned 503 three times (retries 2 s, 4 s), fallback model answered, total 88 s. Cost estimate uses main-model prices even when the fallback answers.
 - Arabic auto-caption errors visible in output (e.g. "شجاع القات", likely "شجر القات"). Garbage in, garbage out.
-- Spot-check: [FILL IN what you found for the 85% claim at 21:19 and the qat phrase at 11:25]
+- Spot-check: Checked by hand against the video: the 85% claim at 21:19 is in the video (correct). Qat phrase at 11:25 (auto-caption: "شجاع القات"): Not verified yet
 - Different runs/languages pick different key points; the AR run included a numeric claim (85%) that the EN run did not.
 
 ## No-caption and manual-caption tests
@@ -33,7 +30,7 @@ checked 3 of 8 key points, both correct
 - Captions skipped + no API key -> API fallback skipped cleanly, speech recognition (gemini-transcribe-1) transcribed RgaNgj_wcek (first 180 s). Automatic switching confirmed.
 - Supadata free tier: 100 credits/month (verify on its pricing page); native mode only, so it helps when our IP is blocked but not when captions are disabled.
 - Translation test (BrUKZ4ieH2Q, EN transcript -> AR, 474 segments, batches of 200): first run failed twice ("invalid output twice", cause not captured because the error message was uninformative); after improving the error message the same input translated successfully. So the failure is intermittent. Cause not established. The batch-level index check plus one retry is the guard; if the failure rate matters in production, use smaller batches and a stricter output schema.
-- Known gap: tokens used by failed or retried LLM calls are not included in the cost estimate when a call ends in an error.
+- Known gap: tokens used by failed or retried LLM calls are not included in the cost estimate when a call ends in an error. (fixed 2026-12-24, see Small fixes)
 - Translation language check handles Arabic and English only (script-based).
 - Translation spot-check (EN->AR, BrUKZ4ieH2Q): 474/474 segments aligned; lines 0 and 400 faithful. Line 200 ("we pushed a column of the first") was rendered as "...of the matrix": the model filled in context that is not in the fragment. Captions split sentences arbitrarily, and per-line translation invites this kind of drift. Mitigation: translate sentence-level chunks with neighbouring context, or mark translation as machine-generated.
 - Cost: full-transcript translation of a 16-min video cost about $0.035 and 37 s, versus about $0.003 and 6 s for the summary alone (about 10x). Production should make full translation optional or on-demand.
