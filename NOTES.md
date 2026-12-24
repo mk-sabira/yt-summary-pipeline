@@ -32,3 +32,6 @@ checked 3 of 8 key points, both correct
 - Captions skipped -> transcript API (Supadata native mode) returned all 474 segments for BrUKZ4ieH2Q, same as direct captions. Times come in milliseconds.
 - Captions skipped + no API key -> API fallback skipped cleanly, speech recognition (gemini-transcribe-1) transcribed RgaNgj_wcek (first 180 s). Automatic switching confirmed.
 - Supadata free tier: 100 credits/month (verify on its pricing page); native mode only, so it helps when our IP is blocked but not when captions are disabled.
+- Translation test (BrUKZ4ieH2Q, EN transcript -> AR, 474 segments, batches of 200): first run failed twice ("invalid output twice", cause not captured because the error message was uninformative); after improving the error message the same input translated successfully. So the failure is intermittent. Cause not established. The batch-level index check plus one retry is the guard; if the failure rate matters in production, use smaller batches and a stricter output schema.
+- Known gap: tokens used by failed or retried LLM calls are not included in the cost estimate when a call ends in an error.
+- Translation language check handles Arabic and English only (script-based).

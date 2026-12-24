@@ -8,6 +8,7 @@ from .chain import get_transcript
 from .metrics import Timer, estimate_cost
 from .summarize import summarize
 from .transcript.base import AllSourcesFailed, LLMUnavailable, NoSpeech, VideoUnavailable
+from .translate import needs_translation, translate_segments
 from .video import extract_video_id
 
 
@@ -26,11 +27,25 @@ def run(url: str, lang: str) -> dict:
         source, segments = get_transcript(video_id, lang)
         result, tin, tout = summarize(segments, lang)
 
+        translation = None
+        status = "not needed (transcript already in target language)"
+        if needs_translation(segments, lang):
+            try:
+                translated, xin, xout = translate_segments(segments, lang)
+                translation = [asdict(s) for s in translated]
+                tin += xin
+                tout += xout
+                status = "translated"
+            except (LLMUnavailable, ValueError) as e:
+                status = f"failed: {e}"
+
     output = {
         "video_id": video_id,
         "language": lang,
         "text_source": source,
         "transcript": [asdict(s) for s in segments],
+        "translation_status": status,
+        "translation": translation,
         "summary": result["summary"],
         "key_points": result["key_points"],
         "cached": False,
@@ -69,8 +84,12 @@ def main() -> int:
         print(f"Error: could not get a transcript from any source. {e}")
         return 1
 
-    printable = {k: v for k, v in output.items() if k != "transcript"}
+    printable = {k: v for k, v in output.items() if k not in ("transcript", "translation")}
     printable["transcript_segments"] = len(output["transcript"])
+    translation = output.get("translation")
+    if translation:
+        printable["translation_segments"] = len(translation)
+        printable["translation_preview"] = translation[:3]
     print(json.dumps(printable, ensure_ascii=False, indent=2))
     return 0
 
