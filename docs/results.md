@@ -53,4 +53,4 @@ Prices used for cost estimates: LLM $0.30 / 1M input tokens, $2.50 / 1M output t
 - YouTube blocked requests from a shared campus network and refused audio downloads from a hotspot ("Sign in to confirm you're not a bot"). Browser cookies were deliberately not used.
 - Speech filter threshold (under 3 words per minute) is a heuristic tested on two videos; sung lyrics would count as speech.
 - Rows #1 to #7 were measured before 2026-12-24's cost fix: they leave out tokens from answers that were rejected and retried, and #4b uses the main model's price for the fallback model. Both are fixed in the code; the rows were not re-run.
-- Supadata returned an Arabic track although English was requested (#3b, #3c), which added a translation and raised the cost from about $0.002 to $0.0125.
+- Supadata returned only an Arabic track (availableLangs: ['ar']) for -6H89G8Tn0E, although YouTube lists English (auto-generated) for the same video. We did not find the cause. The pipeline handled it correctly by translating the Arabic text to English, but it cost more ($0.0125 instead of about $0.002).
