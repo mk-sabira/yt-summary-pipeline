@@ -15,7 +15,7 @@
 
 ## Arabic test (GRLmXabAia8, 51:19, YouTube auto-generated Arabic captions only)
 - Source: captions. 849 segments, 14,787 in / ~450 out tokens, about $0.0055, 5 s (AR output).
-- English output of the same video: main model returned 503 three times (retries 2 s, 4 s), fallback model answered, total 88 s. Cost estimate uses main-model prices even when the fallback answers.
+- English output of the same video: main model returned 503 three times (retries 2 s, 4 s), fallback model answered, total 88 s. Cost estimate uses main-model prices even when the fallback answers. (fixed 2026-12-24)
 - Arabic auto-caption errors visible in output (e.g. "شجاع القات", likely "شجر القات"). Garbage in, garbage out.
 - Spot-check: Checked by hand against the video: the 85% claim at 21:19 is in the video (correct). Qat phrase at 11:25 (auto-caption: "شجاع القات"): Not verified yet
 - Different runs/languages pick different key points; the AR run included a numeric claim (85%) that the EN run did not.
@@ -28,7 +28,7 @@
 ## Fallback chain verified (SKIP_SOURCES switch)
 - Captions skipped -> transcript API (Supadata native mode) returned all 474 segments for BrUKZ4ieH2Q, same as direct captions. Times come in milliseconds.
 - Captions skipped + no API key -> API fallback skipped cleanly, speech recognition (gemini-transcribe-1) transcribed RgaNgj_wcek (first 180 s). Automatic switching confirmed.
-- Supadata free tier: 100 credits/month (verify on its pricing page); native mode only, so it helps when our IP is blocked but not when captions are disabled.
+- Supadata free tier: 100 credits/month (verified on the pricing page, 24 Dec 2026); native mode only, so it helps when our IP is blocked but not when captions are disabled.
 - Translation test (BrUKZ4ieH2Q, EN transcript -> AR, 474 segments, batches of 200): first run failed twice ("invalid output twice", cause not captured because the error message was uninformative); after improving the error message the same input translated successfully. So the failure is intermittent. Cause not established. The batch-level index check plus one retry is the guard; if the failure rate matters in production, use smaller batches and a stricter output schema.
 - Known gap: tokens used by failed or retried LLM calls are not included in the cost estimate when a call ends in an error. (fixed 2026-12-24, see Small fixes)
 - Translation language check handles Arabic and English only (script-based).
@@ -71,5 +71,8 @@
 - Output: summary_model and translation_models show which model answered. A shortened speech run is labelled "first 180s only".
 - Supadata: the requested language is now sent (`lang`), but this did not change the result for -6H89G8Tn0E. Supadata returned only an Arabic track (availableLangs: ['ar']) for -6H89G8Tn0E, although YouTube lists English (auto-generated) for the same video (checked by hand in the browser). Cause not found. The pipeline handled it by translating the Arabic text to English, at about $0.0125 instead of about $0.002.
 - tools/check_captions.py now says when YouTube blocked the check, instead of "no captions, or video unavailable".
-- Tested with 46 offline tests, the fake server, and two live runs (#3b and #3c in docs/results.md; 2 Supadata credits, about $0.025 of Gemini usage at list price).
+- Tested with 47 offline tests, the fake server, and two live runs (#3b and #3c in docs/results.md; 2 Supadata credits, about $0.025 of Gemini usage at list price).
 - Not done: Google recommends background mode for recordings of 1 to 8 hours. The code uses one normal request, so a full-length run may time out.
+
+## Price check
+- Spot-checked Gemini, Supadata and Deepgram prices on 24 Dec 2026; matched, except the corrections made in providers.md.
