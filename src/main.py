@@ -5,7 +5,7 @@ from dataclasses import asdict
 
 from . import cache
 from .chain import get_transcript
-from .metrics import Timer, estimate_cost
+from .metrics import Timer, estimate_asr_cost, estimate_cost
 from .summarize import summarize
 from .transcript.base import AllSourcesFailed, LLMUnavailable, NoSpeech, VideoUnavailable
 from .translate import needs_translation, translate_segments
@@ -39,6 +39,12 @@ def run(url: str, lang: str) -> dict:
             except (LLMUnavailable, ValueError) as e:
                 status = f"failed: {e}"
 
+    llm_cost = estimate_cost(tin, tout)
+    asr_cost = 0.0
+    if source.startswith("speech_recognition"):
+        minutes = (segments[-1].start + segments[-1].duration) / 60
+        asr_cost = estimate_asr_cost(minutes)
+
     output = {
         "video_id": video_id,
         "language": lang,
@@ -53,7 +59,9 @@ def run(url: str, lang: str) -> dict:
             "processing_seconds": t.seconds,
             "tokens_in": tin,
             "tokens_out": tout,
-            "cost_usd": estimate_cost(tin, tout),
+            "llm_cost_usd": llm_cost,
+            "asr_cost_usd": asr_cost,
+            "cost_usd": round(llm_cost + asr_cost, 6),
         },
     }
     cache.put(key, output)

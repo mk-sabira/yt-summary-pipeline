@@ -35,3 +35,6 @@ checked 3 of 8 key points, both correct
 - Translation test (BrUKZ4ieH2Q, EN transcript -> AR, 474 segments, batches of 200): first run failed twice ("invalid output twice", cause not captured because the error message was uninformative); after improving the error message the same input translated successfully. So the failure is intermittent. Cause not established. The batch-level index check plus one retry is the guard; if the failure rate matters in production, use smaller batches and a stricter output schema.
 - Known gap: tokens used by failed or retried LLM calls are not included in the cost estimate when a call ends in an error.
 - Translation language check handles Arabic and English only (script-based).
+- Translation spot-check (EN->AR, BrUKZ4ieH2Q): 474/474 segments aligned; lines 0 and 400 faithful. Line 200 ("we pushed a column of the first") was rendered as "...of the matrix": the model filled in context that is not in the fragment. Captions split sentences arbitrarily, and per-line translation invites this kind of drift. Mitigation: translate sentence-level chunks with neighbouring context, or mark translation as machine-generated.
+- Cost: full-transcript translation of a 16-min video cost about $0.035 and 37 s, versus about $0.003 and 6 s for the summary alone (about 10x). Production should make full translation optional or on-demand.
+
