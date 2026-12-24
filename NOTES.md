@@ -27,3 +27,8 @@ checked 3 of 8 key points, both correct
 - RgaNgj_wcek (Arabic, captions disabled): all three sources fail, clean one-line error (fallbacks 2 and 3 not built yet at this point).
 - wd7_BB6LcEI (Arabic, 11 manual tracks + ar auto-generated): summarized from captions, 308 segments, ~$0.0026, but the output did not say which caption language was used. Possible issue: language preference list [en, ar] may pick a translated track.
 - Environment: yt-dlp 2025.10.14, ffmpeg not installed at this point.
+
+## Fallback chain verified (SKIP_SOURCES switch)
+- Captions skipped -> transcript API (Supadata native mode) returned all 474 segments for BrUKZ4ieH2Q, same as direct captions. Times come in milliseconds.
+- Captions skipped + no API key -> API fallback skipped cleanly, speech recognition (gemini-transcribe-1) transcribed RgaNgj_wcek (first 180 s). Automatic switching confirmed.
+- Supadata free tier: 100 credits/month (verify on its pricing page); native mode only, so it helps when our IP is blocked but not when captions are disabled.
