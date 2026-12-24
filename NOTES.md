@@ -6,10 +6,10 @@ checked 3 of 8 key points, both correct
 - Timestamp check: added validation that snaps key-point times to real transcript segment starts. Verified manually: matrix multiplication actually starts at 06:07, model still chose 06:47 (inside the explanation, not the start). Known limitation: validation guarantees a real timestamp, not the best one. Possible fix: numbered transcript blocks, model returns block IDs.
 
 ## Long video test
-- Video: https://www.youtube.com/watch?v=rK0C6Kyizg0, duration: FILL_IN
+- Video: https://www.youtube.com/watch?v=rK0C6Kyizg0, duration: 1:12:06
 - Source: captions, 1,126 segments, 24,198 input / 425 output tokens, 5.1 s, $0.0083
 - Single-pass summary worked, no chunking needed at this length (about 24k tokens per hour, model context is 1M)
-- Last key point at 57:04. Coverage check: FILL_IN
+- Coverage check: Last key point at 57:04 of a 1:12:06 video, so about 15 minutes at the end are not covered. YouSumm's key points for the same video continue to 01:07:28. We have not checked the topics in that last part against the video ourselves.
 - Known limitation: very long videos may be summarized unevenly in one pass; production design would use chunk-then-merge.
 - Test videos so far (English, all with captions, source = captions): BrUKZ4ieH2Q (16 min, EN + AR output), rK0C6Kyizg0 (72 min, $0.0083), -6H89G8Tn0E (about 10 min children's story, $0.0019). Spot-checked key points against the video: matched.
 - Hit a Gemini 503 "high demand" error during testing. Added retry with backoff plus fallback model (gemini-3.1-flash-lite). Known limitation: cost estimate uses main-model prices even when the fallback answers.

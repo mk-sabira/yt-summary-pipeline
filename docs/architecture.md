@@ -1,10 +1,10 @@
 # YouTube video summaries: production architecture
 
-Labels used throughout: **Verified** (read on a cited public page), **Measured** (our own run, in [results.md](results.md)), **Assumption** (our judgment, not checked), **Pending** (waiting for hands-on tests of YouSumm). Web pages were checked on 2026-12-24.
+Labels used throughout: **Verified** (read on a cited public page), **Measured** (our own run, in [results.md](results.md)), **Assumption** (our judgment, not checked). Web pages were checked on 2026-12-24.
 
 ## 1. How YouSumm probably works
 
-Only public pages were used. The app was not installed or tested.
+Two sources: public pages, and hands-on use of the free iPhone version (app version 1.2.3) on 2026-12-24. I tried four videos by hand and did not automate anything.
 
 | Verified from public pages | Source |
 |---|---|
@@ -15,9 +15,20 @@ Only public pages were used. The app was not installed or tested.
 | Automated use of the app is prohibited | [Privacy document][yd] |
 | The site's Terms, Privacy and Support links returned "404 Not Found" | [Site][ys] |
 
-**Assumption, the likely workflow:** URL → fetch existing captions → language model writes the summary → store the result. The subtitle wording suggests captions are the main source. The pages do not say what happens without captions.
+**Observed in the app**
 
-**Pending my observations:** behaviour for a captioned English video, an Arabic video without captions, a removed video and a 72-minute video.
+| Test | What happened |
+|---|---|
+| English video, manual captions, 16 min | Summary, 9 key points with timestamps such as `00:00:50,658`, and 9 questions and answers. The transcript matched YouTube's English captions word for word. One answer and one phrase in the summary contained statements that are not in the video. |
+| English lecture, 72 min | The transcript again matched YouTube's captions word for word. 19 key points from 00:00 to 01:07:28, so the end of the video is covered. The list is not in time order. |
+| Arabic video, captions disabled, 62 min | "No subtitles for this video". No transcript and no summary. |
+| Nonexistent video | "Unknown error". No summary was invented. |
+
+**What this suggests (clues, not proof).** Captions are probably the main source: two transcripts were identical to YouTube's, and a video without captions got an error instead of a transcript. Three of YouSumm's key-point times on the 72-minute video (30:03, 49:25, 57:04) are the same as our own, which suggests both snap to caption line starts. We did not test the paid version, so we cannot say whether speech recognition exists behind the paywall.
+
+**Assumption, the likely workflow:** URL, existing captions, language model, stored result. Without captions the free version stops.
+
+**What it means for our design.** Our chain goes further, because it falls back to speech recognition for videos without captions. Our error messages are clearer ("private, removed or inaccessible"). YouSumm's number of key points grows with length (9 for 16 minutes, 19 for 72), while ours is fixed at 4 to 8 and covered the 72-minute video only up to 57:04. Scaling the count with length, or summarizing in chunks, is a next step.
 
 ## 2. Fallback chain
 
