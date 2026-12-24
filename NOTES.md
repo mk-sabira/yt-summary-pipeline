@@ -50,3 +50,10 @@ checked 3 of 8 key points, both correct
 - Total network failure (DNS resolution failed for www.youtube.com during a hotspot drop): captions, transcript API and audio download all failed; the pipeline returned one clear "could not get a transcript from any source" error with each source's reason, no crash and no summary.
 - False-positive check of the speech filter: the matrix video (BrUKZ4ieH2Q, manual English captions) still processed normally after the filter was added. One video only.
 - Cost observation (unexplained): the same matrix video cost about $0.0061 in one run versus about $0.0031 in earlier runs; likely an LLM retry, not confirmed.
+
+## Speechless video finding (eY1WUZ7lvBM, 2h15 instrumental music, only a Hindi auto-caption track)
+- Before the fix: captions rejected the Hindi track (unsupported language), Supadata returned 713 segments with only 13 distinct texts (mostly "[संगीत]", Hindi for "[Music]"), and the pipeline summarized this noise: violates the "no fabricated summary for speechless videos" requirement.
+- Fix: a speech check in code before the LLM call: bracketed tags are stripped in any language, real words are counted, and the transcript is rejected at 0 words or under 3 words per minute. The threshold is a heuristic tested on one speechless and one speech video only.
+- After the fix: "no usable speech found. Transcript has almost no spoken words (44 words in 134 min)". Matrix video (BrUKZ4ieH2Q) still processed normally.
+- Translation language check also fixed: it had treated a Hindi transcript as already English because it only looked for Arabic script. Still reliable for Arabic/English only.
+- Open question: sung lyrics count as speech under this rule (a song with lyrics would pass the check).
