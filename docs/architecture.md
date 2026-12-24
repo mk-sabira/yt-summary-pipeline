@@ -10,7 +10,7 @@ Two sources: public pages, and hands-on use of the free iPhone version (app vers
 |---|---|
 | The user pastes a YouTube URL and gets a summary, key insights and a transcript. The site says "multiple AI models work together" | [Site][ys] |
 | It extracts subtitles, "both auto-generated and custom", and answers questions from the transcription | [Google Play][yp] |
-| It claims "10+ languages", naming English, Spanish, French, German and Japanese. Arabic is not named | [App Store][ya] |
+| It claims "10+ languages", naming English, Spanish, French, German and Japanese. Arabic is not named in the store listing; the app may still offer it. | [App Store][ya] |
 | Free with in-app purchases, such as Pro at $5.99 and Unlimited at $9.99 (US store) | [App Store][ya] |
 | Automated use of the app is prohibited | [Privacy document][yd] |
 | The site's Terms, Privacy and Support links returned "404 Not Found" | [Site][ys] |
