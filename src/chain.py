@@ -1,4 +1,5 @@
 import logging
+import os
 
 from .transcript.api_provider import fetch_from_api
 from .transcript.base import AllSourcesFailed, NoTranscript, Segment, VideoUnavailable
@@ -7,6 +8,7 @@ from .transcript.asr import transcribe_audio
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("chain")
+SKIP = {s.strip() for s in os.getenv("SKIP_SOURCES", "").split(",") if s.strip()}
 
 SOURCES = [
     ("captions", fetch_captions),
@@ -18,6 +20,10 @@ SOURCES = [
 def get_transcript(video_id: str, lang: str = "en") -> tuple[str, list[Segment]]:
     errors = []
     for name, fetch in SOURCES:
+        if name in SKIP:
+            log.info("%s skipped (SKIP_SOURCES)", name)
+            errors.append(f"{name}: skipped")
+            continue
         try:
             detail, segments = fetch(video_id, lang)
         except VideoUnavailable:
