@@ -113,6 +113,7 @@ speech    = videos × share without captions × minutes × $0.0032   (list price
 | **Poor Arabic** | 56% word error rate on one dialect set; spelling and caption errors in our own Arabic outputs (Measured) | Compare providers with an Arabic speaker; label automatic text |
 | **Invented content** | An earlier version summarized a music video from noise (Measured, fixed). Translation added a word that was not in the source (Measured) | Speech check, timestamps tied to real segments, sampled human review. None of these prove a summary is true |
 | **Provider outage or price change** | Gemini returned 503 several times (Measured) | Fallback model today; second speech provider before launch |
+| **Wrong language from a transcript API** | A transcript API can return a different language track than YouTube offers (Measured: Supadata, one video) | Check the returned language on every request; translate, or try another source |
 
 **App Store rules** ([Guidelines][ap], last updated 2026-10-16):
 

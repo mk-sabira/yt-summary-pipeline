@@ -26,7 +26,7 @@ How to read the labels:
 
 Two observations about Supadata from our tests:
 
-- Supadata returned only an Arabic track (availableLangs: ['ar']) for -6H89G8Tn0E, although YouTube lists English (auto-generated) for the same video. We did not find the cause. The pipeline handled it correctly by translating the Arabic text to English, but it cost more ($0.0125 instead of about $0.002).
+- Supadata returned only an Arabic track (availableLangs: ['ar']) for -6H89G8Tn0E, although YouTube lists English (auto-generated) for the same video (checked by hand in the browser). Cause not found. The pipeline handled it by translating the Arabic text to English, at about $0.0125 instead of about $0.002.
 - `native` mode only reads existing captions, so it helps when YouTube blocks us but not when captions are disabled.
 
 **The official YouTube Data API is not a general alternative.** `captions.download` requires permission to edit the video [Y1], so it only works for videos the user owns. It costs 200 quota units and `captions.list` costs 50, from a default of 10,000 units per day [Y2].

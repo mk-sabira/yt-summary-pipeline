@@ -72,7 +72,7 @@ checked 3 of 8 key points, both correct
 - Bug fixed: lost connections to Gemini crashed the summary step. They are now retried and then reported as "AI service unavailable".
 - Bug fixed: runs with SKIP_SOURCES or ASR_MAX_SECONDS were cached, so a 3-minute transcript could later be returned as the full video. They no longer use the cache.
 - Output: summary_model and translation_models show which model answered. A shortened speech run is labelled "first 180s only".
-- Supadata: the requested language is now sent (`lang`). On -6H89G8Tn0E it still returned the Arabic track. Cause not established.
+- Supadata: the requested language is now sent (`lang`), but this did not change the result for -6H89G8Tn0E. Supadata returned only an Arabic track (availableLangs: ['ar']) for -6H89G8Tn0E, although YouTube lists English (auto-generated) for the same video (checked by hand in the browser). Cause not found. The pipeline handled it by translating the Arabic text to English, at about $0.0125 instead of about $0.002.
 - tools/check_captions.py now says when YouTube blocked the check, instead of "no captions, or video unavailable".
 - Tested with 46 offline tests, the fake server, and two live runs (#3b and #3c in docs/results.md; 2 Supadata credits, about $0.025 of Gemini usage at list price).
 - Not done: Google recommends background mode for recordings of 1 to 8 hours. The code uses one normal request, so a full-length run may time out.

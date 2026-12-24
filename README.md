@@ -111,7 +111,7 @@ The tests use fake services and block network access, so they need no keys and c
 - **Downloading YouTube audio is for testing only.** YouTube's terms do not allow it without permission.
 - **The speech check is a simple rule** (under 3 words per minute is rejected), tried on one music video and one spoken video. Songs with lyrics pass.
 - **Language detection only tells Arabic script from Latin script,** so French, for example, counts as English.
-- **Supadata may return a different language** from the one requested. The result is then translated, which costs more.
+- **Supadata may return a different language** from the one requested. For -6H89G8Tn0E it returned only an Arabic track, although YouTube lists English (auto-generated) for the same video (checked by hand in the browser). Cause not found. The pipeline translated the Arabic text to English, at about $0.0125 instead of about $0.002.
 - **A failed translation is saved in the cache** with its error, so asking again does not retry it.
 
 More detail is in [docs/results.md](docs/results.md) and [NOTES.md](NOTES.md).
