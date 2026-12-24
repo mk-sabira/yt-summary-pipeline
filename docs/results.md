@@ -31,7 +31,7 @@ Prices used for cost estimates: LLM $0.30 / 1M input tokens, $2.50 / 1M output t
 | yt-dlp with deno, 3-minute download of #6 (2026-12-24) | deno was used, but YouTube refused: "Sign in to confirm you're not a bot". One attempt, no workaround |
 | Search for an English video with captions disabled (2026-12-24) | Not possible: the caption check itself was blocked (RequestBlocked) on the first video tried. Stopped there |
 | Speech recognition service returns 503 (local fake server, real SDK) | Before the fix: uncaught InternalServerError. After: "transcription failed (503)" and a clean stop |
-| Offline test suite (`python -m pytest`) | 47 passed |
+| Offline test suite (`python -m pytest`) | 53 passed |
 | Network down (DNS failure) | All three sources failed; one clear error listing each reason |
 | Local synthetic English audio (macOS `say`, about 10 s) | Transcribed correctly through the speech recognition path; not a YouTube video, so it proves the path works but not accuracy |
 | Empty audio file (0.01 s) | NoSpeech error, no transcript invented |

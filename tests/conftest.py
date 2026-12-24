@@ -14,6 +14,7 @@ def offline_and_isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(socket, "getaddrinfo", refuse)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr("src.cache.DB_PATH", str(tmp_path / "test_cache.db"))
+    monkeypatch.setattr("src.main.OUTPUT_DIR", str(tmp_path / "output"))
     monkeypatch.setenv("GEMINI_API_KEY", "fake-key")
     monkeypatch.setenv("SUPADATA_API_KEY", "fake-key")
     monkeypatch.setenv("GEMINI_MODEL", "main-model")

@@ -20,6 +20,7 @@ from .translate import needs_translation, translate_segments
 from .video import extract_video_id
 
 log = logging.getLogger("main")
+OUTPUT_DIR = "output"
 
 
 def _test_switches_on() -> bool:
@@ -101,11 +102,18 @@ def save_result(output: dict, path: str) -> None:
         f.write("\n")
 
 
+def auto_path(output: dict) -> str:
+    """output/<video_id>_<lang>.json. Test runs get their own name, so that a
+    shortened result never overwrites a full one."""
+    partial = "_partial" if _test_switches_on() else ""
+    return os.path.join(OUTPUT_DIR, f"{output['video_id']}_{output['language']}{partial}.json")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="YouTube video summary pipeline")
     parser.add_argument("url")
     parser.add_argument("--lang", choices=["en", "ar"], default="en")
-    parser.add_argument("--out", metavar="PATH", help="also save the full result as JSON to PATH")
+    parser.add_argument("--out", metavar="PATH", help=f"save the full result to PATH instead of {OUTPUT_DIR}/")
     args = parser.parse_args()
 
     try:
@@ -134,14 +142,24 @@ def main() -> int:
         printable["translation_preview"] = translation[:3]
     print(json.dumps(printable, ensure_ascii=False, indent=2))
 
+    # Messages about saving go to stderr, so that stdout stays valid JSON.
     if args.out:
-        # Messages go to stderr, so that stdout stays valid JSON.
         try:
             save_result(output, args.out)
         except OSError as e:
             print(f"Error: could not save the result to {args.out}: {e.strerror}", file=sys.stderr)
             return 1
         print(f"Full result saved to {args.out}", file=sys.stderr)
+    else:
+        path = auto_path(output)
+        try:
+            os.makedirs(OUTPUT_DIR, exist_ok=True)
+            save_result(output, path)
+        except OSError as e:
+            # The result is already on the screen, so this is not worth failing the run.
+            print(f"Warning: could not save the result to {path}: {e.strerror}", file=sys.stderr)
+        else:
+            print(f"Saved full result: {path}", file=sys.stderr)
     return 0
 
 

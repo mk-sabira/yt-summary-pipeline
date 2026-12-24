@@ -147,3 +147,52 @@ def test_out_saves_the_full_result_also_from_the_cache(monkeypatch, tmp_path, ca
         assert "نضرب" in text  # readable Arabic, not \\u escapes
         assert str(path) in screen.err
         assert "transcript" not in json.loads(screen.out)  # screen output is unchanged
+
+
+def run_cli(monkeypatch, *extra):
+    fake_gemini(monkeypatch, [GOOD])
+    monkeypatch.setattr(main, "get_transcript", lambda v, lang: ("captions", SEGMENTS))
+    monkeypatch.setattr("sys.argv", ["main", "https://youtu.be/BrUKZ4ieH2Q", *extra])
+    return main.main()
+
+
+def test_every_run_saves_the_full_result_also_from_the_cache(monkeypatch, tmp_path, capsys):
+    path = tmp_path / "output" / "BrUKZ4ieH2Q_en.json"
+    for cached in (False, True):
+        assert run_cli(monkeypatch) == 0
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        assert saved["cached"] is cached
+        assert saved["transcript"][0]["text"] == SEGMENTS[0].text
+        screen = capsys.readouterr()
+        assert f"Saved full result: {path}\n" in screen.err
+        assert "transcript" not in json.loads(screen.out)
+
+
+@pytest.mark.parametrize("switch,value", [("SKIP_SOURCES", "captions"), ("ASR_MAX_SECONDS", "180")])
+def test_shortened_run_does_not_overwrite_the_full_file(monkeypatch, tmp_path, switch, value):
+    run_cli(monkeypatch)
+    full = tmp_path / "output" / "BrUKZ4ieH2Q_en.json"
+    before = full.read_bytes()
+    monkeypatch.setenv(switch, value)
+    assert run_cli(monkeypatch) == 0
+    assert (tmp_path / "output" / "BrUKZ4ieH2Q_en_partial.json").exists()
+    assert full.read_bytes() == before
+
+
+def test_automatic_saving_failure_only_warns(monkeypatch, tmp_path, capsys):
+    (tmp_path / "output").write_text("a file is in the way")
+    assert run_cli(monkeypatch) == 0
+    screen = capsys.readouterr()
+    assert screen.err.count("Warning: could not save") == 1
+    assert json.loads(screen.out)["summary"] == "s"
+
+
+def test_out_replaces_the_automatic_file(monkeypatch, tmp_path):
+    assert run_cli(monkeypatch, "--out", str(tmp_path / "mine.json")) == 0
+    assert (tmp_path / "mine.json").exists()
+    assert not (tmp_path / "output").exists()
+
+
+def test_out_failure_is_an_error(monkeypatch, tmp_path, capsys):
+    assert run_cli(monkeypatch, "--out", str(tmp_path / "missing" / "mine.json")) == 1
+    assert "Error: could not save" in capsys.readouterr().err

@@ -31,9 +31,11 @@ Keep the quotes: zsh treats `?` as a special character.
 ```bash
 python -m src.main "https://www.youtube.com/watch?v=BrUKZ4ieH2Q" --lang en
 python -m src.main "https://www.youtube.com/watch?v=GRLmXabAia8" --lang ar
-python -m src.main "https://www.youtube.com/watch?v=BrUKZ4ieH2Q" --lang ar --out result.json   # also save the full result
+python -m src.main "https://www.youtube.com/watch?v=BrUKZ4ieH2Q" --lang en --out result.json   # save to another path
 python -m tools.check_captions "https://www.youtube.com/watch?v=BrUKZ4ieH2Q"   # list caption tracks
 ```
+
+Every successful run, including a cached one, saves the full result to `output/<video_id>_<lang>.json`. Use `--out PATH` to save it somewhere else instead.
 
 ### Test switches
 
@@ -47,7 +49,7 @@ SKIP_SOURCES=captions,transcript_api ASR_MAX_SECONDS=180 \
   python -m src.main "https://www.youtube.com/watch?v=RgaNgj_wcek" --lang ar
 ```
 
-Runs with a switch on do not read or write the cache, so a shortened transcript is never returned later as the full one.
+Runs with a switch on do not read or write the cache, so a shortened transcript is never returned later as the full one. They are saved as `output/<video_id>_<lang>_partial.json`, so they never replace a full result.
 
 ## Output
 
@@ -80,7 +82,7 @@ JSON on the screen, shortened here from a real run:
 }
 ```
 
-The screen shows only a short preview of the translation. To get the full transcript and translation, with the start, duration and text of each segment, add `--out PATH`. This also works for cached results. If something fails, you get a one-line error and exit code 1. Costs are estimates from token counts and list prices, not billed amounts.
+The screen shows only a short preview of the translation. The saved file has the full transcript and translation, with the start, duration and text of each segment. If something fails, you get a one-line error and exit code 1; if only the automatic save fails, you get a warning and the run still succeeds. Costs are estimates from token counts and list prices, not billed amounts.
 
 ## How it works
 
