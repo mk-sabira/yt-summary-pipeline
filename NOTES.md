@@ -57,3 +57,8 @@ checked 3 of 8 key points, both correct
 - After the fix: "no usable speech found. Transcript has almost no spoken words (44 words in 134 min)". Matrix video (BrUKZ4ieH2Q) still processed normally.
 - Translation language check also fixed: it had treated a Hindi transcript as already English because it only looked for Arabic script. Still reliable for Arabic/English only.
 - Open question: sung lyrics count as speech under this rule (a song with lyrics would pass the check).
+
+## yt-dlp with deno installed (2026-12-24)
+- deno 2.9.10, yt-dlp 2026.12.12. One attempt at a 3-minute audio download of RgaNgj_wcek (same yt-dlp options as src/transcript/asr.py, run directly so the cached mp3 was not reused).
+- yt-dlp now detects and uses deno ("Solving JS challenges using deno"). A different warning remains: its separate challenge solver script is not installed ("n challenge solving failed: Some (or all) formats may be missing"), so deno alone does not remove the JavaScript-related warnings.
+- The download failed after about 3.5 s with "Sign in to confirm you're not a bot". Stopped there: no retry, no cookies, no proxy. Not established whether the missing solver script played any part in the block.
