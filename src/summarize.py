@@ -2,6 +2,7 @@ import json
 import re
 
 from .llm import ask
+from .metrics import Usage
 from .transcript.base import NoSpeech, Segment
 
 LANG_NAMES = {"en": "English", "ar": "Arabic"}
@@ -89,17 +90,14 @@ def check_speech(segments) -> None:
         )
 
 
-def summarize(segments: list[Segment], lang: str) -> tuple[dict, int, int]:
+def summarize(segments: list[Segment], lang: str, usage: Usage) -> dict:
     if not segments or not any(s.text.strip() for s in segments):
         raise NoSpeech("Transcript is empty; refusing to summarize.")
     check_speech(segments)
     prompt = build_prompt(transcript_to_text(segments), lang)
-    total_in = total_out = 0
     last_error = None
     for attempt in range(2):  # one retry if the JSON is still invalid
-        raw, tin, tout = ask(prompt, json_mode=True)
-        total_in += tin
-        total_out += tout
+        raw = ask(prompt, usage, json_mode=True)
         try:
             result = _parse_json(raw)
         except json.JSONDecodeError as e:
@@ -110,5 +108,5 @@ def summarize(segments: list[Segment], lang: str) -> tuple[dict, int, int]:
         result["key_points"] = validate_key_points(result.get("key_points", []), segments)
         if not result["key_points"]:
             raise ValueError("Model returned no valid key points.")
-        return result, total_in, total_out
+        return result
     raise ValueError(f"Model returned invalid JSON twice: {last_error}")

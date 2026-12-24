@@ -1,6 +1,7 @@
 import json
 
 from .llm import ask
+from .metrics import Usage
 from .summarize import _parse_json
 from .transcript.base import Segment
 
@@ -26,7 +27,7 @@ def needs_translation(segments: list[Segment], lang: str) -> bool:
     return not letters or latin / len(letters) < 0.5
 
 
-def _translate_batch(batch: list[Segment], lang: str):
+def _translate_batch(batch: list[Segment], lang: str, usage: Usage) -> list[str]:
     items = [{"i": n, "t": s.text} for n, s in enumerate(batch)]
     prompt = (
         f"Translate each transcript line into {LANG_NAMES[lang]}.\n"
@@ -36,12 +37,9 @@ def _translate_batch(batch: list[Segment], lang: str):
         'Return ONLY a JSON array like [{"i": 0, "t": "translated text"}].\n\n'
         "INPUT:\n" + json.dumps(items, ensure_ascii=False)
     )
-    total_in = total_out = 0
     reason = "unknown"
     for _ in range(2):  # one retry if the structure is wrong
-        raw, tin, tout = ask(prompt, json_mode=True)
-        total_in += tin
-        total_out += tout
+        raw = ask(prompt, usage, json_mode=True)
         try:
             result = _parse_json(raw)
             by_index = {int(r["i"]): str(r["t"]) for r in result}
@@ -49,18 +47,16 @@ def _translate_batch(batch: list[Segment], lang: str):
             reason = f"unparseable output ({type(e).__name__}), {len(raw)} characters"
             continue
         if set(by_index) == set(range(len(batch))):
-            return [by_index[n] for n in range(len(batch))], total_in, total_out
+            return [by_index[n] for n in range(len(batch))]
         reason = f"expected {len(batch)} items, got {len(by_index)}"
     raise ValueError(f"translation batch invalid twice: {reason}")
 
 
-def translate_segments(segments: list[Segment], lang: str):
-    """Returns (translated segments with the original timestamps, tokens_in, tokens_out)."""
-    out, total_in, total_out = [], 0, 0
+def translate_segments(segments: list[Segment], lang: str, usage: Usage) -> list[Segment]:
+    """Returns the translated segments with the original timestamps."""
+    out = []
     for k in range(0, len(segments), BATCH):
         batch = segments[k : k + BATCH]
-        texts, tin, tout = _translate_batch(batch, lang)
-        total_in += tin
-        total_out += tout
+        texts = _translate_batch(batch, lang, usage)
         out.extend(Segment(s.start, s.duration, t) for s, t in zip(batch, texts))
-    return out, total_in, total_out
+    return out

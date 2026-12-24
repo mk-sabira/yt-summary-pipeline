@@ -10,6 +10,7 @@ load_dotenv()
 log = logging.getLogger("api_provider")
 
 ENDPOINT = "https://api.supadata.ai/v1/transcript"
+TIMEOUT_SECONDS = 60
 
 
 def fetch_from_api(video_id: str, lang: str = "en"):
@@ -22,9 +23,13 @@ def fetch_from_api(video_id: str, lang: str = "en"):
     try:
         r = requests.get(
             ENDPOINT,
-            params={"url": f"https://www.youtube.com/watch?v={video_id}", "mode": "native"},
+            params={
+                "url": f"https://www.youtube.com/watch?v={video_id}",
+                "mode": "native",
+                "lang": lang,  # preferred track; Supadata returns another one if it is missing
+            },
             headers={"x-api-key": key},
-            timeout=60,
+            timeout=TIMEOUT_SECONDS,
         )
     except requests.RequestException as e:
         raise NoTranscript(f"provider unreachable: {type(e).__name__}")
@@ -33,7 +38,10 @@ def fetch_from_api(video_id: str, lang: str = "en"):
         # 202 would mean an asynchronous job, which this PoC does not handle.
         raise NoTranscript(f"provider returned HTTP {r.status_code}")
 
-    data = r.json()
+    try:
+        data = r.json()
+    except ValueError:
+        raise NoTranscript("provider returned invalid JSON")
     items = data.get("content")
     if not isinstance(items, list) or not items:
         raise NoTranscript("provider returned no transcript content")

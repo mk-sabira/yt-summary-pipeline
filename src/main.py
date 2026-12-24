@@ -1,23 +1,39 @@
 import argparse
 import json
+import logging
+import os
 import sys
 from dataclasses import asdict
 
 from . import cache
 from .chain import get_transcript
-from .metrics import Timer, estimate_asr_cost, estimate_cost
+from .metrics import Timer, Usage, estimate_asr_cost
 from .summarize import summarize
-from .transcript.base import AllSourcesFailed, LLMUnavailable, NoSpeech, VideoUnavailable
+from .transcript.base import (
+    AllSourcesFailed,
+    LLMUnavailable,
+    NoSpeech,
+    PipelineError,
+    VideoUnavailable,
+)
 from .translate import needs_translation, translate_segments
 from .video import extract_video_id
+
+log = logging.getLogger("main")
+
+
+def _test_switches_on() -> bool:
+    """Test runs may use a shortened transcript or a forced source: keep them out of the cache."""
+    return bool(os.getenv("SKIP_SOURCES") or os.getenv("ASR_MAX_SECONDS"))
 
 
 def run(url: str, lang: str) -> dict:
     video_id = extract_video_id(url)
     key = cache.make_key(video_id, lang)
 
+    use_cache = not _test_switches_on()
     with Timer() as t:
-        hit = cache.get(key)
+        hit = cache.get(key) if use_cache else None
     if hit:
         hit["cached"] = True
         hit["metrics"] = {"processing_seconds": t.seconds, "cost_usd": 0.0}
@@ -25,30 +41,39 @@ def run(url: str, lang: str) -> dict:
 
     with Timer() as t:
         source, segments = get_transcript(video_id, lang)
-        result, tin, tout = summarize(segments, lang)
+        asr_cost = 0.0
+        if source.startswith("speech_recognition"):
+            minutes = (segments[-1].start + segments[-1].duration) / 60
+            asr_cost = estimate_asr_cost(minutes)
+
+        summary_usage, translation_usage = Usage(), Usage()
+        try:
+            result = summarize(segments, lang, summary_usage)
+        except (PipelineError, ValueError):
+            log.warning(
+                "Failed after spending about $%.6f (LLM %.6f, speech recognition %.6f)",
+                summary_usage.cost + asr_cost, summary_usage.cost, asr_cost,
+            )
+            raise
 
         translation = None
         status = "not needed (transcript already in target language)"
         if needs_translation(segments, lang):
             try:
-                translated, xin, xout = translate_segments(segments, lang)
+                translated = translate_segments(segments, lang, translation_usage)
                 translation = [asdict(s) for s in translated]
-                tin += xin
-                tout += xout
                 status = "translated"
             except (LLMUnavailable, ValueError) as e:
                 status = f"failed: {e}"
 
-    llm_cost = estimate_cost(tin, tout)
-    asr_cost = 0.0
-    if source.startswith("speech_recognition"):
-        minutes = (segments[-1].start + segments[-1].duration) / 60
-        asr_cost = estimate_asr_cost(minutes)
+    llm_cost = round(summary_usage.cost + translation_usage.cost, 6)
 
     output = {
         "video_id": video_id,
         "language": lang,
         "text_source": source,
+        "summary_model": summary_usage.models[-1],
+        "translation_models": translation_usage.models,
         "transcript": [asdict(s) for s in segments],
         "translation_status": status,
         "translation": translation,
@@ -57,14 +82,15 @@ def run(url: str, lang: str) -> dict:
         "cached": False,
         "metrics": {
             "processing_seconds": t.seconds,
-            "tokens_in": tin,
-            "tokens_out": tout,
+            "tokens_in": summary_usage.tokens_in + translation_usage.tokens_in,
+            "tokens_out": summary_usage.tokens_out + translation_usage.tokens_out,
             "llm_cost_usd": llm_cost,
             "asr_cost_usd": asr_cost,
             "cost_usd": round(llm_cost + asr_cost, 6),
         },
     }
-    cache.put(key, output)
+    if use_cache:
+        cache.put(key, output)
     return output
 
 

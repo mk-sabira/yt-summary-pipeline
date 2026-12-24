@@ -7,7 +7,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import errors
 
 from ..llm import RETRY_CODES
 from .base import NoSpeech, NoTranscript, Segment
@@ -17,6 +16,7 @@ log = logging.getLogger("asr")
 
 AUDIO_DIR = Path("audio")
 ASR_MODEL = os.getenv("ASR_MODEL", "gemini-transcribe-1")
+TIMEOUT_SECONDS = float(os.getenv("ASR_TIMEOUT_SECONDS") or 600)  # per request
 GROUP_SECONDS = 10.0  # words are grouped into segments of about this length
 
 
@@ -76,18 +76,29 @@ def _group(words) -> list[Segment]:
     return segments
 
 
+def _error_code(e: Exception):
+    """HTTP status if there is one, else the error type (timeouts, lost connections).
+    The interactions API raises different exception classes from the rest of the SDK,
+    with `status_code` instead of `code`."""
+    return getattr(e, "code", None) or getattr(e, "status_code", None) or type(e).__name__
+
+
 def transcribe_audio(video_id: str, lang: str = "en"):
     """Fallback 3: speech recognition. Returns (detail, segments)."""
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY is missing. Add it to your .env file.")
     path = download_audio(video_id)
-    client = genai.Client(api_key=key, http_options={"api_version": "v1beta"})
+    client = genai.Client(api_key=key, http_options={
+        "api_version": "v1beta",
+        "timeout": int(TIMEOUT_SECONDS * 1000),
+        "retry_options": {"attempts": 1},  # we retry below; avoid retrying twice over
+    })
 
     try:
         audio_file = client.files.upload(file=str(path))
-    except errors.APIError as e:
-        raise NoTranscript(f"audio upload failed ({e.code})")
+    except Exception as e:
+        raise NoTranscript(f"audio upload failed ({_error_code(e)})")
 
     response = None
     for attempt in range(3):
@@ -106,13 +117,14 @@ def transcribe_audio(video_id: str, lang: str = "en"):
                 },
             )
             break
-        except errors.APIError as e:
-            if e.code in RETRY_CODES and attempt < 2:
+        except Exception as e:
+            code = _error_code(e)
+            if code in RETRY_CODES and attempt < 2:
                 wait = 2 * 2**attempt
-                log.warning("ASR error %s, retrying in %ss", e.code, wait)
+                log.warning("ASR error %s, retrying in %ss", code, wait)
                 time.sleep(wait)
                 continue
-            raise NoTranscript(f"transcription failed ({e.code})")
+            raise NoTranscript(f"transcription failed ({code})")
 
     text = (getattr(response, "output_text", "") or "").strip()
     if not text:
@@ -120,4 +132,5 @@ def transcribe_audio(video_id: str, lang: str = "en"):
     segments = _group(_timed_words(response))
     if not segments:
         raise NoTranscript("Transcription returned no word timestamps.")
-    return ASR_MODEL, segments
+    limit = os.getenv("ASR_MAX_SECONDS")
+    return f"{ASR_MODEL}, first {limit}s only" if limit else ASR_MODEL, segments

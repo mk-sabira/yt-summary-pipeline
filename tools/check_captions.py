@@ -9,7 +9,14 @@ video_id = extract_video_id(url)
 try:
     tracks = list(YouTubeTranscriptApi().list(video_id))
 except Exception as e:
-    print(f"{video_id}: {type(e).__name__} (no captions, or video unavailable)")
+    name = type(e).__name__
+    meaning = {
+        "TranscriptsDisabled": "captions are disabled",
+        "RequestBlocked": "YouTube blocked this network; says nothing about the captions",
+        "IpBlocked": "YouTube blocked this network; says nothing about the captions",
+        "VideoUnavailable": "video is private or removed",
+    }.get(name, "could not check")
+    print(f"{video_id}: {name} ({meaning})")
     sys.exit(0)
 
 print(f"{video_id}: {len(tracks)} caption track(s)")
