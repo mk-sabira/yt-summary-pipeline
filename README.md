@@ -108,7 +108,7 @@ The tests use fake services and block network access, so they need no keys and c
 - **YouTube often blocks requests.** It has refused both captions and audio downloads on our networks. The project does not use cookies, proxies or other workarounds.
 - **Speech recognition was only tested on 3 minutes** of one Arabic video, plus a short synthetic English clip. A full-length video has not been run.
 - **No real English video without captions has been tested.**
-- **Arabic accuracy has not been measured.** Automatic captions contain errors that reach the summary.
+- **Arabic accuracy has not been measured.** Automatic captions may contain errors that reach the summary.
 - **Downloading YouTube audio is for testing only.** YouTube's terms do not allow it without permission.
 - **The speech check is a simple rule** (under 3 words per minute is rejected), tried on one music video and one spoken video. Songs with lyrics pass.
 - **Language detection only tells Arabic script from Latin script,** so French, for example, counts as English.

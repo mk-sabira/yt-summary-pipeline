@@ -121,7 +121,7 @@ speech    = videos × share without captions × minutes × $0.0032   (list price
 | **YouTube blocks us** | Captions blocked on a campus network and again on 2026-12-24; audio downloads refused with "Sign in to confirm you're not a bot" (Measured) | Use a transcript API and keep a second one ready. No cookies, proxies or bot-check workarounds |
 | **YouTube's terms** | Automated access and downloading need permission [[terms][yt]]. API developers may not scrape, or separate audio from video [[policies][yd2]] | Legal review before launch; user-supplied audio; written answers from providers |
 | **App Store rejection** | See below | See below |
-| **Poor Arabic** | 56% word error rate on one dialect set; spelling and caption errors in our own Arabic outputs (Measured) | Compare providers with an Arabic speaker; label automatic text |
+| **Poor Arabic** | 56% word error rate on one dialect set; spelling errors in our own Arabic outputs (Measured) | Compare providers with an Arabic speaker; label automatic text |
 | **Invented content** | An earlier version summarized a music video from noise (Measured, fixed). Translation added a word that was not in the source (Measured) | Speech check, timestamps tied to real segments, sampled human review. None of these prove a summary is true |
 | **Provider outage or price change** | Gemini returned 503 several times (Measured) | Fallback model today; second speech provider before launch |
 | **Wrong language from a transcript API** | A transcript API can return a different language track than YouTube offers (Measured: Supadata, one video) | Check the returned language on every request; translate, or try another source |

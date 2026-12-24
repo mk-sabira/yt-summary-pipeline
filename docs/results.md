@@ -47,7 +47,7 @@ Prices used for cost estimates: LLM $0.30 / 1M input tokens, $2.50 / 1M output t
 ## Known limitations seen in testing
 
 - LLM-chosen timestamps can point inside a section rather than at its start (validated to real transcript times, but not always the best moment).
-- Auto-generated Arabic captions contain errors that pass into the summary; the model also made Arabic spelling slips.
+- Auto-generated Arabic captions may contain errors that pass into the summary (one possible case, unconfirmed); the model also made Arabic spelling slips.
 - Per-line translation of caption fragments can add words (line 200 of #1c).
 - Full translation costs about 10x the summary; speech recognition costs about 8x the LLM stage.
 - YouTube blocked requests from a shared campus network and refused audio downloads from a hotspot ("Sign in to confirm you're not a bot"). Browser cookies were deliberately not used.
