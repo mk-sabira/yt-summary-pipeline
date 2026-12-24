@@ -17,7 +17,7 @@ Only public pages were used. The app was not installed or tested.
 
 **Assumption, the likely workflow:** URL → fetch existing captions → language model writes the summary → store the result. The subtitle wording suggests captions are the main source. The pages do not say what happens without captions.
 
-**Pending my observations:** behaviour for a captioned English video, an Arabic video without captions, a removed video and a 72-minute video ([checklist](yousumm-observations.md)).
+**Pending my observations:** behaviour for a captioned English video, an Arabic video without captions, a removed video and a 72-minute video.
 
 ## 2. Fallback chain
 
