@@ -7,7 +7,7 @@
 ## Long video test
 - Video: https://www.youtube.com/watch?v=rK0C6Kyizg0, duration: 1:12:06
 - Source: captions, 1,126 segments, 24,198 input / 425 output tokens, 5.1 s, $0.0083
-- Single-pass summary worked, no chunking needed at this length (about 24k tokens per hour, model context is 1M)
+- Single-pass summary ran without errors at this length, but did not cover the last 15 minutes (about 24k tokens per hour, model context is 1M)
 - Coverage check: Last key point at 57:04 of a 1:12:06 video, so about 15 minutes at the end are not covered. YouSumm's key points for the same video continue to 01:07:28. We have not checked the topics in that last part against the video ourselves.
 - Known limitation: very long videos may be summarized unevenly in one pass; production design would use chunk-then-merge.
 - Test videos so far (English, all with captions, source = captions): BrUKZ4ieH2Q (16 min, EN + AR output), rK0C6Kyizg0 (72 min, $0.0083), -6H89G8Tn0E (about 10 min children's story, $0.0019). Spot-checked key points against the video: matched.
@@ -16,8 +16,8 @@
 ## Arabic test (GRLmXabAia8, 51:19, YouTube auto-generated Arabic captions only)
 - Source: captions. 849 segments, 14,787 in / ~450 out tokens, about $0.0055, 5 s (AR output).
 - English output of the same video: main model returned 503 three times (retries 2 s, 4 s), fallback model answered, total 88 s. Cost estimate uses main-model prices even when the fallback answers. (fixed 2026-12-24)
-- Arabic auto-caption errors visible in output (e.g. "شجاع القات", likely "شجر القات"). Garbage in, garbage out.
-- Spot-check: Checked by hand against the video: the 85% claim at 21:19 is in the video (correct). Qat phrase at 11:25 (auto-caption: "شجاع القات"): Not verified yet
+- Possible caption error visible in the Arabic output ("شجاع القات", likely "شجر القات"). Garbage in, garbage out.
+- Spot-check: Checked by hand against the video: the 85% claim at 21:19 is in the video (correct). Qat phrase at 11:25 (auto-caption: "شجاع القات"): Not verified: I could not confirm by ear what the speaker says at 11:25, so the caption error is unconfirmed.
 - Different runs/languages pick different key points; the AR run included a numeric claim (85%) that the EN run did not.
 
 ## No-caption and manual-caption tests
