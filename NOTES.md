@@ -38,3 +38,7 @@ checked 3 of 8 key points, both correct
 - Translation spot-check (EN->AR, BrUKZ4ieH2Q): 474/474 segments aligned; lines 0 and 400 faithful. Line 200 ("we pushed a column of the first") was rendered as "...of the matrix": the model filled in context that is not in the fragment. Captions split sentences arbitrarily, and per-line translation invites this kind of drift. Mitigation: translate sentence-level chunks with neighbouring context, or mark translation as machine-generated.
 - Cost: full-transcript translation of a 16-min video cost about $0.035 and 37 s, versus about $0.003 and 6 s for the summary alone (about 10x). Production should make full translation optional or on-demand.
 
+
+## Speech recognition cost (RgaNgj_wcek, first 180 s, Arabic, no captions)
+- ASR about $0.0091 (about 2.9 audio min at an assumed $0.0032/min, from the pricing page; not verified against the actual bill) + LLM $0.0011 = $0.0102. ASR is about 8x the LLM cost for videos without captions.
+- Processing time 11.6 s excludes the audio download (file cached on disk). The 3-min download took about 90 s at about 31 KiB/s, which would mean about 30 min for a 1-hour video. Audio acquisition is the slowest and most fragile step.
