@@ -3,7 +3,7 @@ import logging
 from .transcript.api_provider import fetch_from_api
 from .transcript.base import AllSourcesFailed, NoTranscript, Segment, VideoUnavailable
 from .transcript.captions import fetch_captions
-from .transcript.whisper_asr import transcribe_audio
+from .transcript.asr import transcribe_audio
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 log = logging.getLogger("chain")
